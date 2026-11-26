@@ -34,6 +34,14 @@ const register = async (req, res) => {
     name: userName,
     email: normalizedEmail,
     password: hashedPassword,
+    addresses: [
+      { id: '1', label: 'Home', address: '204, Green Park Residency, Sector 14' },
+    ],
+    notifications: {
+      bookingUpdates: true,
+      serviceReminders: true,
+      promotionalOffers: false,
+    },
   };
 
   users.push(newUser);

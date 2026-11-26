@@ -9,6 +9,15 @@ const users = [
     name: 'User',
     email: 'user@epicinfo.app',
     password: defaultPasswordHash,
+    addresses: [
+      { id: '1', label: 'Home', address: '204, Green Park Residency, Sector 14' },
+      { id: '2', label: 'Office', address: '5th Floor, Tech Hub Tower, MG Road' },
+    ],
+    notifications: {
+      bookingUpdates: true,
+      serviceReminders: true,
+      promotionalOffers: false,
+    },
   },
 ];
 
@@ -158,6 +167,7 @@ const services = [
 const bookings = [
   {
     id: '1',
+    userId: '1',
     title: 'Deep Home Cleaning',
     category: 'Cleaning',
     date: '28 Nov 2026',
@@ -169,6 +179,7 @@ const bookings = [
   },
   {
     id: '2',
+    userId: '1',
     title: 'Split AC Foam-Jet Service',
     category: 'AC Repair',
     date: '15 Nov 2026',
@@ -180,6 +191,7 @@ const bookings = [
   },
   {
     id: '3',
+    userId: '1',
     title: 'Tap, Pipe & Leak Repair',
     category: 'Plumbing',
     date: '05 Nov 2026',
@@ -191,24 +203,8 @@ const bookings = [
   },
 ];
 
-const profile = {
-  id: '1',
-  name: 'User',
-  email: 'user@epicinfo.app',
-  addresses: [
-    { id: '1', label: 'Home', address: '204, Green Park Residency, Sector 14' },
-    { id: '2', label: 'Office', address: '5th Floor, Tech Hub Tower, MG Road' },
-  ],
-  notifications: {
-    bookingUpdates: true,
-    serviceReminders: true,
-    promotionalOffers: false,
-  },
-};
-
 module.exports = {
   users,
   services,
   bookings,
-  profile,
 };

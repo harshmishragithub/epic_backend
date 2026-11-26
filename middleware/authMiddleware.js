@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'epic_info_dev_secret';
+const JWT_SECRET = process.env.JWT_SECRET || 'epic_secret_key';
 
 const generateToken = (user) => {
   return jwt.sign(
@@ -10,22 +10,38 @@ const generateToken = (user) => {
   );
 };
 
-const authenticateToken = (req, res, next) => {
+const authMiddleware = (req, res, next) => {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({ message: 'Authentication token required' });
+    return res.status(401).json({ message: 'Unauthorized' });
   }
 
   const token = authHeader.split(' ')[1];
   try {
-    req.user = jwt.verify(token, JWT_SECRET);
+    const decoded = jwt.verify(token, JWT_SECRET);
+    req.user = { id: decoded.id, email: decoded.email };
     return next();
   } catch (error) {
-    return res.status(401).json({ message: 'Invalid or expired token' });
+    return res.status(401).json({ message: 'Unauthorized' });
   }
+};
+
+const optionalAuth = (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.split(' ')[1];
+    try {
+      const decoded = jwt.verify(token, JWT_SECRET);
+      req.user = { id: decoded.id, email: decoded.email };
+    } catch (error) {
+      // Ignore invalid token on optional-auth routes
+    }
+  }
+  return next();
 };
 
 module.exports = {
   generateToken,
-  authenticateToken,
+  authMiddleware,
+  optionalAuth,
 };

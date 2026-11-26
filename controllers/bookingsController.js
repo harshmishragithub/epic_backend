@@ -1,8 +1,14 @@
 const { v4: uuidv4 } = require('uuid');
 const { bookings } = require('../data/store');
 
+const sanitizeBooking = ({ userId, ...rest }) => rest;
+
 const getAllBookings = (req, res) => {
-  return res.status(200).json(bookings);
+  if (req.user) {
+    const userBookings = bookings.filter((b) => b.userId === req.user.id);
+    return res.status(200).json(userBookings.map(sanitizeBooking));
+  }
+  return res.status(200).json(bookings.map(sanitizeBooking));
 };
 
 const createBooking = (req, res) => {
@@ -22,6 +28,7 @@ const createBooking = (req, res) => {
 
   const newBooking = {
     id: uuidv4(),
+    ...(req.user ? { userId: req.user.id } : {}),
     title: title.trim(),
     category: typeof category === 'string' && category.trim() ? category.trim() : 'General',
     date: date.trim(),
@@ -33,7 +40,7 @@ const createBooking = (req, res) => {
   };
 
   bookings.push(newBooking);
-  return res.status(201).json(newBooking);
+  return res.status(201).json(sanitizeBooking(newBooking));
 };
 
 const updateBooking = (req, res) => {
@@ -52,7 +59,7 @@ const updateBooking = (req, res) => {
     }
   }
 
-  return res.status(200).json(current);
+  return res.status(200).json(sanitizeBooking(current));
 };
 
 const deleteBooking = (req, res) => {
